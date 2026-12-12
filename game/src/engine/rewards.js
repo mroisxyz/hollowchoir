@@ -2,7 +2,7 @@
 // stock, and the bargains offered at event nodes.
 
 import { NORMAL_ENCOUNTERS, ELITE_ENCOUNTERS, BOSS_ENCOUNTERS } from '../data/enemies.js';
-import { cardById } from '../data/cards.js';
+import { cardById, isUpgradable } from '../data/cards.js';
 import { addCard, addRelic, heal, loseHp, rollCard, rollRelic, upgradeCard, removeCard, relicHook } from './state.js';
 
 export function rollEncounter(run, kind, rng = run.rng) {
@@ -134,7 +134,7 @@ export function applyEventEffect(run, effect, rng = run.rng) {
         break;
       }
       case 'upgradeRandom': {
-        const pool = run.player.deck.filter((card) => !card.up && cardById(card.id).up);
+        const pool = run.player.deck.filter((card) => isUpgradable(card));
         const card = rng.pick(pool);
         if (card) {
           upgradeCard(run, card.uid);

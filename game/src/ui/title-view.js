@@ -9,7 +9,7 @@ export function renderTitle(app) {
   if (!app.titleSeed) app.titleSeed = newSeed();
   const seed = app.titleSeed;
 
-  const node = el('div', { class: 'screen title-screen vignette' },
+  const node = el('div', { class: `screen title-screen vignette ${app.howtoOpen ? 'compact' : ''}` },
     el('div', { html: roseWindowSVG() }),
     el('h1', { text: 'Hollow Choir' }),
     el('div', { class: 'subtitle', text: 'A roguelike deckbuilder of hymns and hollow saints' }),

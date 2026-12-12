@@ -8,10 +8,13 @@
 // exists so balance changes can be measured instead of guessed.
 
 import { createRun, addCard, addRelic } from '../game/src/engine/state.js';
-import { createCombat, playCard, endTurn, legalMoves } from '../game/src/engine/combat.js';
-import { rollEncounter } from '../game/src/engine/rewards.js';
+import { createCombat, playCard, endTurn, legalMoves, damagePlayer, addStatus, chooseIntent } from '../game/src/engine/combat.js';
+import { rollEncounter, applyEventEffect, makeShop, buyCard, buyRelic, buyRemoval } from '../game/src/engine/rewards.js';
 import { generateMap } from '../game/src/engine/map.js';
 import { Rng } from '../game/src/rng.js';
+import { CARDS, isUpgradable } from '../game/src/data/cards.js';
+import { ENEMIES } from '../game/src/data/enemies.js';
+import { EVENTS } from '../game/src/data/events.js';
 
 const args = process.argv.slice(2);
 const countArg = args.indexOf('--fights');
@@ -128,6 +131,16 @@ all.push(rate('strong deck · boss', 'boss', (run) => {
   run.player.maxHp += 30; run.player.hp += 30;
   for (const card of run.player.deck) card.up = 1;
 }));
+// Every card, every upgrade, in one deck: this row exercises each op the
+// engine knows, including the ones a starter deck never shows.
+all.push(rate('every card, upgraded · elite', 'elite', (run) => {
+  run.player.deck = [];
+  for (const def of CARDS) addCard(run, def.id);
+  for (const card of run.player.deck) if (isUpgradable(card)) card.up = 1;
+  for (const id of ['iron_rosary', 'silent_hymnal', 'vesper_bell', 'dissonant_fork', 'thurible', 'pallid_mask', 'grave_lantern']) addRelic(run, id);
+  run.player.maxHp += 40;
+  run.player.hp += 40;
+}));
 
 const errors = all.reduce((sum, row) => sum + row.error, 0);
 if (errors > 0) {
@@ -161,3 +174,122 @@ for (let i = 0; i < 300; i++) {
 }
 console.log(`\nmaps checked 300, failures ${mapFailures}`);
 if (mapFailures > 0) process.exitCode = 1;
+
+// Every omen branch, every shop service: apply each once and keep the run sane.
+let eventFailures = 0;
+let choices = 0;
+for (const event of EVENTS) {
+  for (const choice of event.choices) {
+    choices++;
+    const run = createRun(`event-${event.id}`);
+    run.player.gold = 500;
+    run.player.hp = 60;
+    try {
+      const message = applyEventEffect(run, choice.effect, run.rng);
+      if (!Number.isFinite(run.player.hp) || !Number.isFinite(run.player.gold) || !Number.isFinite(run.player.maxHp)) {
+        throw new Error(`non-finite result: ${JSON.stringify({ hp: run.player.hp, gold: run.player.gold })}`);
+      }
+      if (run.player.hp < 0 || run.player.hp > run.player.maxHp) throw new Error(`HP out of bounds: ${run.player.hp}/${run.player.maxHp}`);
+      if (typeof message !== 'string') throw new Error('no message');
+    } catch (err) {
+      eventFailures++;
+      console.error(`  ! event ${event.id} / ${choice.label}: ${err.message}`);
+    }
+  }
+}
+console.log(`event choices checked ${choices}, failures ${eventFailures}`);
+if (eventFailures > 0) process.exitCode = 1;
+
+// Shop: buy a card, buy a relic, remove a card, and make sure gold and deck agree.
+try {
+  const run = createRun('shop-check');
+  run.player.gold = 400;
+  const shop = makeShop(run);
+  const cardEntry = shop.cards[0];
+  const relicEntry = shop.relics[0];
+  const deckBefore = run.player.deck.length;
+  if (!buyCard(run, shop, cardEntry)) throw new Error('card purchase refused');
+  if (relicEntry && !buyRelic(run, shop, relicEntry)) throw new Error('relic purchase refused');
+  const removed = buyRemoval(run, shop, run.player.deck[0].uid);
+  if (!removed) throw new Error('removal refused');
+  const deckAfter = run.player.deck.length;
+  if (deckAfter !== deckBefore + 1 - 1) throw new Error(`deck count wrong: ${deckBefore} -> ${deckAfter}`);
+  console.log('shop purchase and removal: ok');
+} catch (err) {
+  console.error(`  ! shop: ${err.message}`);
+  process.exitCode = 1;
+}
+
+// Edge cases the random rows may never hit.
+let edgeFailures = 0;
+const expect = (label, fn) => {
+  try {
+    fn();
+  } catch (err) {
+    edgeFailures++;
+    console.error(`  ! ${label}: ${err.message}`);
+  }
+};
+
+expect('pallid mask revives once', () => {
+  const run = createRun('edge-revive');
+  addRelic(run, 'pallid_mask');
+  const c = createCombat(run, ['mourner_wisp'], 'combat');
+  c.player.hp = 1;
+  c.player.block = 0;
+  damagePlayer(c, 5, null);
+  if (c.player.hp !== 10) throw new Error(`expected 10 HP after revive, got ${c.player.hp}`);
+  if (!c.reviveUsed) throw new Error('revive was not marked used');
+  if (c.phase === 'lost') throw new Error('combat ended despite the revive');
+});
+
+expect('exhausting a card sends it to the exhaust pile', () => {
+  const run = createRun('edge-exhaust');
+  const c = createCombat(run, ['mourner_wisp'], 'combat');
+  c.player.hand = [{ uid: 'x', id: 'candle_flare', up: 0 }];
+  c.player.energy = 3;
+  playCard(c, 0, c.enemies[0].uid);
+  if (c.player.exhaust.length !== 1) throw new Error(`exhaust pile holds ${c.player.exhaust.length}`);
+  if (c.player.discard.length !== 0) throw new Error('exhausted card also went to discard');
+});
+
+expect('three notes then a crescendo clears the chord', () => {
+  const run = createRun('edge-crescendo');
+  const c = createCombat(run, ['hollow_bishop'], 'boss');
+  c.player.hand = [
+    { uid: 'a', id: 'vesper_strike', up: 0 },
+    { uid: 'b', id: 'vesper_strike', up: 0 },
+    { uid: 'd', id: 'vesper_strike', up: 0 },
+    { uid: 'e', id: 'sextons_hammer', up: 0 },
+  ];
+  c.player.energy = 20;
+  for (let i = 0; i < 4; i++) playCard(c, 0, c.enemies[0].uid);
+  if (c.player.resonance !== 0) throw new Error(`resonance should be spent, is ${c.player.resonance}`);
+  if (c.player.block < 10) throw new Error(`crescendo block missing: ${c.player.block}`);
+});
+
+expect('dissonance kills at the start of the enemy turn', () => {
+  const run = createRun('edge-poison');
+  const c = createCombat(run, ['wax_child'], 'combat');
+  c.enemies[0].hp = 2;
+  addStatus(c, c.enemies[0], 'dissonance', 6);
+  endTurn(c);
+  if (c.enemies[0].alive) throw new Error('enemy survived its dissonance');
+});
+
+expect('every enemy move builds an intent', () => {
+  for (const def of ENEMIES) {
+    const run = createRun(`edge-intent-${def.id}`);
+    const c = createCombat(run, [def.id], def.kind === 'boss' ? 'boss' : 'combat');
+    const enemy = c.enemies[0];
+    for (let i = 0; i < def.moves.length * 2; i++) {
+      enemy.moveIndex = i;
+      chooseIntent(c, enemy);
+      if (!enemy.intent || enemy.intent.lines.length === 0) throw new Error(`${def.id} move ${i} has no intent lines`);
+      for (const line of enemy.intent.lines) if (!line.text) throw new Error(`${def.id} move ${i} has an empty line`);
+    }
+  }
+});
+
+console.log(`edge cases checked 5, failures ${edgeFailures}`);
+if (edgeFailures > 0) process.exitCode = 1;

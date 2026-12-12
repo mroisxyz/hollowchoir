@@ -38,9 +38,17 @@
 .title-screen .menu { display: flex; flex-direction: column; gap: 12px; margin-top: 22px; min-width: 260px; }
 .title-screen .seed-line { margin-top: 18px; color: #6f6478; font-size: 13px; letter-spacing: 0.18em; text-transform: uppercase; }
 .title-screen .seed-line b { color: var(--parchment-dim); letter-spacing: 0.08em; }
+.title-screen.compact { justify-content: flex-start; padding-top: 24px; gap: 10px; }
+.title-screen.compact .rosace { width: 92px; height: 92px; }
+.title-screen.compact h1 { font-size: clamp(38px, 5vw, 56px); }
+.title-screen.compact .subtitle { font-size: 16px; }
+.title-screen.compact .menu { flex-direction: row; margin-top: 10px; min-width: 0; }
+.title-screen.compact .seed-line { margin-top: 8px; }
 
 .howto {
   max-width: 720px;
+  max-height: 46vh;
+  overflow-y: auto;
   margin-top: 10px;
   padding: 18px 24px;
   border: 1px solid rgba(217, 181, 107, 0.22);
@@ -538,12 +546,13 @@
 /* =========================================================
    Shop
    ========================================================= */
-.shop-screen .shop-body { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 16px; padding: 16px 30px 30px; overflow: auto; }
+.shop-screen .shop-body { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 10px 24px 20px; overflow: auto; }
 .shop-keeper { display: flex; align-items: center; gap: 14px; max-width: 860px; }
-.shop-keeper .keeper-art { width: 74px; height: 84px; flex: 0 0 auto; }
+.shop-keeper .keeper-art { width: 58px; height: 68px; flex: 0 0 auto; }
 .shop-keeper .keeper-line { font-family: var(--serif); font-style: italic; color: var(--parchment-dim); font-size: 14px; line-height: 1.4; }
 .shop-row { display: flex; gap: 16px; flex-wrap: wrap; justify-content: center; }
 .shop-item { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.shop-item .card { zoom: 0.84; }
 .shop-item .price {
   display: inline-flex; align-items: center; gap: 5px;
   padding: 3px 12px; border: 1px solid var(--gold-deep);

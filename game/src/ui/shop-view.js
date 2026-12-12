@@ -5,6 +5,7 @@ import { topBar } from './chrome.js';
 import { cardChoiceEl } from './card-view.js';
 import { keeperSVG } from './art.js';
 import { relicById } from '../data/relics.js';
+import { TONES } from '../data/cards.js';
 
 export function renderShop(app) {
   const shop = app.shop;
@@ -19,6 +20,11 @@ export function renderShop(app) {
       el('div', { class: 'shop-keeper' },
         el('div', { html: keeperSVG() }),
         el('div', { class: 'keeper-line', text: '"Everything here has been prayed over. Some of it twice. The prices are the prices."' }),
+      ),
+      el('div', { class: 'shop-tone' },
+        'The keeper hums ',
+        el('b', { style: { color: TONES[shop.tone]?.color ?? 'var(--gold)' }, text: TONES[shop.tone]?.name ?? '' }),
+        ' today: two of the cards on the tray answer to it.',
       ),
       el('div', { class: 'shop-section-title', text: 'Cards' }),
       el('div', { class: 'shop-row' },

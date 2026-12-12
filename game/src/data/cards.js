@@ -3,6 +3,7 @@
 // opText, so a card's printed text and its effect can never drift apart.
 
 import { statusName } from './statuses.js';
+import { outgoingDamage, blockAmount, getStatus } from '../engine/formulas.js';
 
 export const TONES = {
   vigil: { name: 'Vigil', color: '#7fb2d9', blurb: 'The bell that guards. Block, thorns and the long patience of stone.' },
@@ -97,21 +98,21 @@ export const CARDS = [
   }),
 
   // ---- Canticle: the song that hurries ----
-  D('chime', 'Chime', 'canticle', 'skill', 'common', 0, 'none', [{ k: 'resonance', n: 1 }]),
-  D('refrain', 'Refrain', 'canticle', 'skill', 'common', 1, 'none', [{ k: 'draw', n: 2 }], {
-    up: { ops: [{ k: 'draw', n: 3 }] },
+  D('chime', 'Chime', 'canticle', 'skill', 'common', 0, 'none', [{ k: 'resonance', n: 1 }, { k: 'draw', n: 1 }]),
+  D('refrain', 'Refrain', 'canticle', 'skill', 'common', 1, 'none', [{ k: 'block', n: 3 }, { k: 'draw', n: 2 }], {
+    up: { ops: [{ k: 'block', n: 4 }, { k: 'draw', n: 3 }] },
   }),
-  D('cadence', 'Cadence', 'canticle', 'attack', 'common', 1, 'enemy', [{ k: 'dmg', n: 5 }, { k: 'draw', n: 1 }]),
-  D('antiphon', 'Antiphon', 'canticle', 'skill', 'uncommon', 1, 'none', [{ k: 'energy', n: 1 }, { k: 'draw', n: 1 }]),
+  D('cadence', 'Cadence', 'canticle', 'attack', 'common', 1, 'enemy', [{ k: 'dmg', n: 6 }, { k: 'draw', n: 1 }]),
+  D('antiphon', 'Antiphon', 'canticle', 'skill', 'uncommon', 1, 'none', [{ k: 'block', n: 4 }, { k: 'energy', n: 1 }, { k: 'draw', n: 1 }]),
   D('hymn_of_haste', 'Hymn of Haste', 'canticle', 'skill', 'uncommon', 2, 'none', [{ k: 'energy', n: 2 }], {
     exhaust: true,
     up: { ops: [{ k: 'energy', n: 2 }, { k: 'draw', n: 1 }] },
   }),
-  D('crescendo_call', 'Crescendo Call', 'canticle', 'attack', 'rare', 2, 'enemy', [{ k: 'dmg', n: 7 }], {
-    crescendo: { ops: [{ k: 'dmg', n: 14 }] },
+  D('crescendo_call', 'Crescendo Call', 'canticle', 'attack', 'rare', 2, 'enemy', [{ k: 'dmg', n: 8 }], {
+    crescendo: { ops: [{ k: 'dmg', n: 16 }] },
     up: { cost: 1 },
   }),
-  D('echo_verse', 'Echo Verse', 'canticle', 'skill', 'uncommon', 1, 'none', [{ k: 'resonance', n: 2 }, { k: 'draw', n: 1 }], {
+  D('echo_verse', 'Echo Verse', 'canticle', 'skill', 'uncommon', 1, 'none', [{ k: 'resonance', n: 2 }, { k: 'draw', n: 1 }, { k: 'block', n: 3 }], {
     exhaust: true,
     up: { ops: [{ k: 'resonance', n: 2 }, { k: 'draw', n: 2 }] },
   }),
@@ -169,11 +170,21 @@ export function rewardPool() {
   return CARDS.filter((card) => card.rarity !== 'starter');
 }
 
-export function opText(op, res = 0) {
+export function opText(op, res = 0, ctx = null) {
   const per = op.perRes ? ` (Resonate +${op.perRes})` : '';
+  const player = ctx?.player ?? null;
+  const target = op.all ? null : ctx?.target ?? null;
   switch (op.k) {
     case 'dmg': {
-      let t = `Deal ${op.n}${per} damage`;
+      let base = op.n + (op.perRes ?? 0) * res;
+      if (op.bonusVsAttack && ctx?.targetAttacking) base += op.bonusVsAttack;
+      if (op.bonusVsPoisoned && ctx?.targetPoisoned) base += op.bonusVsPoisoned;
+      let final = base;
+      if (player) {
+        final = outgoingDamage(base, player, target ?? { statuses: {} });
+        if (target && getStatus(target, 'dissonance') > 0) final += getStatus(player, 'dirgeAmp');
+      }
+      let t = `Deal ${mark(final, toneOf(final, base))}${per} damage`;
       if (op.times > 1) t += ` ${op.times} times`;
       if (op.all) t += ' to all enemies';
       if (op.bonusVsAttack) t += ` (+${op.bonusVsAttack} if it intends to attack)`;
@@ -181,7 +192,10 @@ export function opText(op, res = 0) {
       return t;
     }
     case 'block': {
-      let t = `Gain ${op.n}${per} Block`;
+      let base = op.n + (op.perRes ?? 0) * res;
+      if (op.bonusIfNoBlock && ctx?.playerNoBlock) base += op.bonusIfNoBlock;
+      const final = player ? blockAmount(base, player) : base;
+      let t = `Gain ${mark(final, toneOf(final, base))}${per} Block`;
       if (op.bonusIfNoBlock) t += ` (+${op.bonusIfNoBlock} if you have none)`;
       return t;
     }
@@ -202,12 +216,23 @@ export function opText(op, res = 0) {
   }
 }
 
+/** A number the player reads, marked when the board changes it. */
+function mark(value, tone) {
+  return `<span class="num ${tone}">${value}</span>`;
+}
+
+function toneOf(final, base) {
+  if (final > base) return 'up';
+  if (final < base) return 'down';
+  return '';
+}
+
 /** The words on a card at this much Resonance, drawn from its ops. */
-export function cardText(def, res = 0) {
-  const parts = def.ops.map((op) => opText(op, res)).filter(Boolean);
+export function cardText(def, res = 0, ctx = null) {
+  const parts = def.ops.map((op) => opText(op, res, ctx)).filter(Boolean);
   let text = parts.join('. ');
   if (def.crescendo) {
-    const extra = def.crescendo.ops.map((op) => opText(op, res)).filter(Boolean).join('. ');
+    const extra = def.crescendo.ops.map((op) => opText(op, res, ctx)).filter(Boolean).join('. ');
     text += `${text ? '. ' : ''}Crescendo (3): ${extra}`;
   }
   if (def.exhaust) text += '. Exhaust';

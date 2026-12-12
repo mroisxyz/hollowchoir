@@ -42,13 +42,3 @@ export function pct(value, max) {
   if (!max) return 0;
   return Math.max(0, Math.min(1, value / max));
 }
-
-/** Wrap rules words in a span so a card reads at a glance. */
-export function keywordize(text) {
-  const words = ['Resonate', 'Crescendo', 'Exhaust', 'Block', 'Dissonance', 'Resonance', 'Vulnerable', 'Weak', 'Frail', 'Strength', 'Dexterity', 'Thorns', 'Regen', 'Inspiration'];
-  let out = String(text);
-  for (const word of words) {
-    out = out.replace(new RegExp(`\\b${word}\\b`, 'g'), `<span class="kw">${word}</span>`);
-  }
-  return out;
-}

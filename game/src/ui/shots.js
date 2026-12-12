@@ -40,18 +40,18 @@ function giveRelics(run, ids) {
 function setupCombat(app) {
   const run = app.run;
   giveRelics(run, ['cracked_bell', 'iron_rosary', 'thurible', 'silent_hymnal']);
-  run.player.hp = 52;
+  run.player.hp = 62;
   run.player.gold = 187;
   run.floor = 4;
   const c = createCombat(run, ['mourner_wisp', 'vesper_knight', 'candle_moth'], 'elite');
   c.turn = 4;
-  c.player.hp = 52;
+  c.player.hp = 62;
   c.player.block = 9;
   c.player.energy = 3;
   c.player.statuses.strength = 1;
-  c.player.resonance = 2;
+  c.player.resonance = 3;
   c.player.lastTone = 'vigil';
-  c.player.hand = ['vesper_strike', 'iron_rosary', 'dirge_bolt', 'chime', 'sextons_hammer'].map((id) => ({ uid: `shot-${id}`, id, up: 0 }));
+  c.player.hand = ['sextons_hammer', 'vesper_strike', 'iron_rosary', 'dirge_bolt', 'chime'].map((id) => ({ uid: `shot-${id}`, id, up: 0 }));
   c.player.draw = Array.from({ length: 7 }, (_, i) => ({ uid: `draw-${i}`, id: 'strike', up: 0 }));
   c.player.discard = Array.from({ length: 9 }, (_, i) => ({ uid: `disc-${i}`, id: i % 2 ? 'defend' : 'strike', up: 0 }));
   c.player.exhaust = [{ uid: 'ex-0', id: 'candle_flare', up: 0 }, { uid: 'ex-1', id: 'tuning_fork', up: 0 }];
@@ -71,15 +71,17 @@ function setupCombat(app) {
   c.log = [];
   app.combat = c;
   app.screen = 'combat';
+  app.selectedIndex = 0;
+  app.selectedTarget = c.enemies[1]?.uid ?? null;
   app.logSeen = 0;
 }
 
 function setupMap(app) {
   const run = app.run;
   giveRelics(run, ['cracked_bell', 'iron_rosary', 'silent_hymnal']);
-  run.player.hp = 44;
+  run.player.hp = 58;
   run.player.gold = 132;
-  run.player.maxHp = 70;
+  run.player.maxHp = 80;
   run.floor = 4;
   // Walk a believable path down the left side of the nave.
   let node = run.map.rows[0][0];
@@ -97,7 +99,7 @@ function setupMap(app) {
 function setupReward(app) {
   const run = app.run;
   giveRelics(run, ['cracked_bell', 'thurible', 'grave_lantern']);
-  run.player.hp = 39;
+  run.player.hp = 51;
   run.player.gold = 173;
   run.floor = 3;
   const relic = relicById('vesper_bell');
@@ -115,7 +117,7 @@ function setupReward(app) {
 function setupShop(app) {
   const run = app.run;
   giveRelics(run, ['cracked_bell', 'choir_key', 'mourners_coin']);
-  run.player.hp = 57;
+  run.player.hp = 64;
   run.player.gold = 264;
   run.floor = 3;
   app.shop = makeShop(run);

@@ -32,6 +32,11 @@ export function renderEnd(app) {
       }),
       el('button', {
         class: 'btn ghost',
+        text: 'Replay Seed',
+        onClick: () => app.beginRun(end.seed),
+      }),
+      el('button', {
+        class: 'btn ghost',
         text: 'Return to Title',
         onClick: () => app.toTitle(),
       }),

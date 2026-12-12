@@ -2,15 +2,16 @@
 // every action a screen can ask for. Views only read it and call its methods.
 
 import { createRun, enterNode, addCard, addRelic, heal, upgradeCard } from './engine/state.js';
-import { createCombat, playCard, endTurn, livingEnemies } from './engine/combat.js';
+import { createCombat, playCard, endTurn, livingEnemies, MAX_PLAYS_PER_TURN } from './engine/combat.js';
 import { rollEncounter, combatReward, makeShop, buyCard, buyRelic, buyRemoval, applyEventEffect } from './engine/rewards.js';
 import { EVENTS, eventById } from './data/events.js';
 import { resolveCard } from './data/cards.js';
 import { renderApp } from './ui/render.js';
-import { SFX } from './audio.js';
+import { SFX, setAmbienceTone } from './audio.js';
 import { newSeed } from './rng.js';
 import { wait } from './ui/dom.js';
-import { centerOf, floatNumber, shake, toast, flyCard, banner } from './ui/fx.js';
+import { centerOf, floatNumber, shake, toast, flyCard, banner, hitStop, shockwave, shatter, lunge, enrageVeil } from './ui/fx.js';
+import { statusName } from './data/statuses.js';
 
 function makeApp() {
   const app = {
@@ -119,9 +120,11 @@ function makeApp() {
       const ok = playCard(c, index, targetUid);
       if (!ok) {
         this.busy = false;
+        if (c.player.cardsPlayedThisTurn >= MAX_PLAYS_PER_TURN) toast('The turn is spent: end it.');
         return;
       }
       SFX.card();
+      setAmbienceTone(def.tone);
       await flyCard(cardNode, centerOf(targetNode));
       this.refresh();
       await this.flushLog();
@@ -166,11 +169,18 @@ function makeApp() {
           else shake(document.querySelector('.combat-arena'));
           SFX.hit();
           steps++;
-        } else if (entry.t === 'block' || entry.t === 'blocked') {
+        } else if (entry.t === 'block') {
           const node = entry.who === 'enemy' ? document.querySelector(`.enemy[data-uid="${entry.uid}"]`) : document.querySelector('.player-zone');
           const pos = centerOf(node);
           floatNumber(pos.x, pos.y - 12, `◈ ${entry.amount}`, 'block');
           SFX.block();
+          steps++;
+        } else if (entry.t === 'blocked') {
+          const node = entry.who === 'enemy' ? document.querySelector(`.enemy[data-uid="${entry.uid}"]`) : document.querySelector('.player-zone');
+          const pos = centerOf(node);
+          floatNumber(pos.x, pos.y - 12, `◈ ${entry.amount}`, 'block');
+          shatter(pos.x, pos.y);
+          SFX.shatter();
           steps++;
         } else if (entry.t === 'heal') {
           const node = document.querySelector(entry.who === 'enemy' ? `.enemy[data-uid="${entry.uid}"]` : '.player-zone');
@@ -179,28 +189,45 @@ function makeApp() {
           SFX.heal();
           steps++;
         } else if (entry.t === 'status') {
-          if (entry.status === 'dissonance') {
+          if (entry.amount > 0) {
             const node = entry.who === 'enemy' ? document.querySelector(`.enemy[data-uid="${entry.uid}"]`) : document.querySelector('.player-zone');
             const pos = centerOf(node);
-            floatNumber(pos.x + 18, pos.y - 4, '☠', 'poison');
-            SFX.poison();
+            floatNumber(pos.x + 22, pos.y + 2, statusName(entry.status), entry.status === 'dissonance' ? 'poison' : 'status-float');
+            if (entry.status === 'dissonance') SFX.poison();
+            else SFX.whisper();
             steps++;
           }
         } else if (entry.t === 'resonance') {
           const pos = centerOf(document.querySelector('.resonance'));
           floatNumber(pos.x, pos.y - 10, '♪', 'res');
-          SFX.resonance();
+          SFX.note(entry.level ?? c.player.resonance);
           steps++;
         } else if (entry.t === 'crescendo') {
           const pos = centerOf(document.querySelector('.combat-arena'));
+          shockwave(pos.x, pos.y + 30, entry.tone ?? 'canticle');
           floatNumber(pos.x, pos.y - 40, 'CRESCENDO', 'res');
+          shake(document.querySelector('.combat-arena'));
+          hitStop(60);
           SFX.crescendo();
           steps++;
-        } else if (entry.t === 'enemyAttack') {
+        } else if (entry.t === 'enrage') {
+          const node = document.querySelector(`.enemy[data-uid="${entry.uid}"]`);
+          node?.classList.add('enraged');
+          enrageVeil();
+          banner('THE BISHOP IS CROWNED IN WRATH');
+          shake(document.querySelector('.combat-arena'));
+          hitStop(70);
+          SFX.boss();
           steps++;
+        } else if (entry.t === 'enemyAttack') {
+          const node = document.querySelector(`.enemy[data-uid="${entry.uid}"]`);
+          if (node) lunge(node);
+          steps++;
+        } else if (entry.t === 'draw') {
+          SFX.draw();
         }
         if (steps >= 14) break;
-        if (['damage', 'block', 'blocked', 'heal', 'crescendo'].includes(entry.t)) await wait(110);
+        if (['damage', 'blocked', 'heal', 'crescendo', 'enrage'].includes(entry.t)) await wait(110);
       }
       if (entries.some((entry) => entry.t === 'win')) SFX.win();
       if (entries.some((entry) => entry.t === 'lose')) SFX.lose();
@@ -218,6 +245,7 @@ function makeApp() {
       if (reward.relic) addRelic(this.run, reward.relic.id);
       this.reward = reward;
       this.screen = 'reward';
+      if (reward.relic) SFX.relic();
       this.refresh();
     },
 
@@ -303,6 +331,24 @@ function makeApp() {
       }
       this.overlay = { kind: 'remove' };
       this.refresh();
+    },
+
+    openPile(pile) {
+      if (!this.combat) return;
+      this.overlay = { kind: 'pile', pile };
+      SFX.click();
+      this.refresh();
+    },
+
+    togglePause() {
+      this.overlay = this.overlay?.kind === 'pause' ? null : { kind: 'pause' };
+      SFX.click();
+      this.refresh();
+    },
+
+    replaySeed() {
+      if (!this.run) return;
+      this.beginRun(this.run.seed);
     },
 
     closeOverlay() {

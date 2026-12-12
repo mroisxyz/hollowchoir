@@ -114,6 +114,28 @@ export const EVENTS = [
       },
     ],
   },
+  {
+    id: 'mirror',
+    title: 'The Mirror That Sings Back',
+    text: 'A tall mirror shaped like a pointed arch. Your reflection is half a beat late, and it is humming.',
+    choices: [
+      {
+        label: 'Sing with it',
+        detail: 'Lose 4 HP. One of your cards is refined.',
+        effect: [{ k: 'damage', n: 4 }, { k: 'upgradeRandom' }],
+      },
+      {
+        label: 'Break the glass',
+        detail: 'Lose 8 HP. Gain 35 Gold.',
+        effect: [{ k: 'damage', n: 8 }, { k: 'gold', n: 35 }],
+      },
+      {
+        label: 'Turn away',
+        detail: 'Heal 5 HP.',
+        effect: [{ k: 'heal', n: 5 }],
+      },
+    ],
+  },
 ];
 
 export function eventById(id) {

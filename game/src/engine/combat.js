@@ -5,9 +5,16 @@
 import { resolveCard } from '../data/cards.js';
 import { enemyById } from '../data/enemies.js';
 import { relicHook, MAX_ENERGY, HAND_SIZE } from './state.js';
+import { getStatus, outgoingDamage, blockAmount } from './formulas.js';
+import { chordAfter } from './resonance.js';
+
+export { getStatus, outgoingDamage, blockAmount } from './formulas.js';
 
 const MAX_HAND = 10;
-const STALL_TURN = 300;
+const STALL_TURN = 80;
+/** A turn can be a combo, but never an infinite one: 0-cost cantrips could
+ *  otherwise cycle a two-card deck forever. */
+export const MAX_PLAYS_PER_TURN = 40;
 
 export function createCombat(run, enemyIds, kind, rng = run.rng) {
   const maxEnergy = MAX_ENERGY + relicHook(run, 'energy');
@@ -87,10 +94,6 @@ function logEvent(c, entry) {
   c.log.push(entry);
 }
 
-export function getStatus(fighter, id) {
-  return fighter.statuses[id] ?? 0;
-}
-
 export function addStatus(c, fighter, id, amount) {
   if (!fighter || amount === 0) return;
   fighter.statuses[id] = Math.max(0, (fighter.statuses[id] ?? 0) + amount);
@@ -104,19 +107,6 @@ function decay(fighter, ids) {
     fighter.statuses[id] -= 1;
     if (fighter.statuses[id] <= 0) delete fighter.statuses[id];
   }
-}
-
-export function outgoingDamage(base, attacker, defender) {
-  let d = base + getStatus(attacker, 'strength');
-  if (getStatus(attacker, 'weak') > 0) d = Math.floor(d * 0.75);
-  if (getStatus(defender, 'vulnerable') > 0) d = Math.floor(d * 1.5);
-  return Math.max(0, d);
-}
-
-export function blockAmount(base, fighter) {
-  let b = base + getStatus(fighter, 'dexterity');
-  if (getStatus(fighter, 'frail') > 0) b = Math.floor(b * 0.75);
-  return Math.max(0, b);
 }
 
 function gainBlock(c, fighter, amount) {
@@ -177,8 +167,8 @@ export function damageEnemy(c, enemy, amount, opts = {}) {
     logEvent(c, { t: 'death', uid: enemy.uid });
   } else if (enemy.def.enrage && !enemy.enraged && enemy.hp <= enemy.maxHp / 2) {
     enemy.enraged = true;
-    addStatus(c, enemy, 'strength', 3);
-    enemy.block += 10;
+    addStatus(c, enemy, 'strength', 2);
+    enemy.block += 8;
     logEvent(c, { t: 'enrage', uid: enemy.uid });
   }
   checkVictory(c);
@@ -236,19 +226,17 @@ export function gainResonance(c, n, silent = false) {
       const block = relicHook(c.run, 'resonanceBlock');
       if (block) gainBlock(c, c.player, block);
     }
-    if (!silent) logEvent(c, { t: 'resonance', amount: gained });
+    if (!silent) logEvent(c, { t: 'resonance', amount: gained, level: c.player.resonance });
   }
   return gained;
 }
 
 function toneStep(c, def) {
   if (def.tone === 'hollow') return;
-  if (c.player.lastTone === def.tone) {
-    gainResonance(c, 1);
-  } else {
-    c.player.resonance = 0;
-  }
-  c.player.lastTone = def.tone;
+  const next = chordAfter(c.player, def.tone);
+  if (next.broke) c.player.resonance = 0;
+  if (next.gained) gainResonance(c, next.gained);
+  c.player.lastTone = next.lastTone;
 }
 
 function runOps(c, def, ops, targetUid) {
@@ -365,6 +353,7 @@ function intentHasAttack(intent) {
 
 export function playCard(c, handIndex, targetUid = null) {
   if (c.phase !== 'player') return false;
+  if (c.player.cardsPlayedThisTurn >= MAX_PLAYS_PER_TURN) return false;
   const card = c.player.hand[handIndex];
   if (!card) return false;
   const def = resolveCard(card);
@@ -380,7 +369,7 @@ export function playCard(c, handIndex, targetUid = null) {
   runOps(c, def, def.ops, targetUid);
 
   if (def.crescendo && c.player.resonance === 3 && c.phase === 'player') {
-    logEvent(c, { t: 'crescendo', name: def.name });
+    logEvent(c, { t: 'crescendo', name: def.name, tone: def.tone });
     runOps(c, def, def.crescendo.ops, targetUid);
     c.player.resonance = 0;
     c.player.lastTone = null;
@@ -555,6 +544,7 @@ function enemyAttack(c, enemy, move) {
 export function legalMoves(c) {
   const moves = [];
   if (c.phase !== 'player') return moves;
+  if (c.player.cardsPlayedThisTurn >= MAX_PLAYS_PER_TURN) return moves;
   c.player.hand.forEach((card, index) => {
     const def = resolveCard(card);
     if (def.cost > c.player.energy) return;

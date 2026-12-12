@@ -6,8 +6,8 @@ import { generateMap, availableNodes } from './map.js';
 import { CARDS, cardById, rewardPool } from '../data/cards.js';
 import { RELICS, relicById, relicPool } from '../data/relics.js';
 
-export const START_HP = 70;
-export const START_GOLD = 80;
+export const START_HP = 80;
+export const START_GOLD = 99;
 export const MAX_ENERGY = 3;
 export const HAND_SIZE = 5;
 

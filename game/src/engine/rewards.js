@@ -1,19 +1,29 @@
 // What the cathedral pays out: encounters, card choices, the reliquary's
 // stock, and the bargains offered at event nodes.
 
-import { NORMAL_ENCOUNTERS, ELITE_ENCOUNTERS, BOSS_ENCOUNTERS } from '../data/enemies.js';
-import { cardById, isUpgradable } from '../data/cards.js';
+import { NORMAL_ENCOUNTERS, ELITE_ENCOUNTERS, BOSS_ENCOUNTERS, enemyById } from '../data/enemies.js';
+import { cardById, isUpgradable, rewardPool, TONE_ORDER } from '../data/cards.js';
 import { addCard, addRelic, heal, loseHp, rollCard, rollRelic, upgradeCard, removeCard, relicHook } from './state.js';
+
+function encounterTier(ids) {
+  const power = ids.reduce((sum, id) => {
+    const def = enemyById(id);
+    return sum + (def.hp[0] + def.hp[1]) / 2;
+  }, 0);
+  return power <= 35 ? 1 : power <= 55 ? 2 : 3;
+}
 
 export function rollEncounter(run, kind, rng = run.rng) {
   const pool = kind === 'elite' ? ELITE_ENCOUNTERS : kind === 'boss' ? BOSS_ENCOUNTERS : NORMAL_ENCOUNTERS;
-  let choices = pool;
   if (kind === 'combat') {
-    const maxSize = run.floor >= 3 ? 3 : 2;
-    choices = pool.filter((encounter) => encounter.length <= maxSize);
-    if (choices.length === 0) choices = pool;
+    // Early nave rooms draw from the gentler end of the congregation.
+    const maxTier = run.floor <= 3 ? 2 : 3;
+    const entries = pool
+      .filter((ids) => encounterTier(ids) <= maxTier)
+      .map((ids) => [ids, encounterTier(ids) === 1 ? 3 : encounterTier(ids) === 2 ? 2 : 1]);
+    if (entries.length > 0) return rng.weighted(entries).slice();
   }
-  return (rng.pick(choices) ?? pool[0]).slice();
+  return (rng.pick(pool) ?? pool[0]).slice();
 }
 
 export function rewardChoices(run, kind, rng = run.rng) {
@@ -42,6 +52,14 @@ export function makeShop(run, rng = run.rng) {
   const cardCount = 4;
   const cards = [];
   const seen = new Set();
+  const tone = rng.pick(TONE_ORDER);
+  // The keeper hums one tone today: two of the four cards are of that tone.
+  const curated = rng.sample(rewardPool().filter((card) => card.tone === tone), 2);
+  for (const def of curated) {
+    seen.add(def.id);
+    const base = def.rarity === 'rare' ? 92 : def.rarity === 'uncommon' ? 68 : 46;
+    cards.push({ def, price: base + rng.int(-6, 8), sold: false, curated: true });
+  }
   let guard = 0;
   while (cards.length < cardCount && guard < 80) {
     guard++;
@@ -59,7 +77,7 @@ export function makeShop(run, rng = run.rng) {
     relics.push({ relic, price, sold: false });
   }
   const removals = run.stats.shopRemovals ?? 0;
-  return { cards, relics, removePrice: 60 + removals * 25 };
+  return { cards, relics, removePrice: 60 + removals * 25, tone };
 }
 
 export function buyCard(run, shop, entry) {
@@ -88,7 +106,7 @@ export function buyRemoval(run, shop, uid) {
 }
 
 export function restHealAmount(run) {
-  return Math.round(run.player.maxHp * (0.3 + relicHook(run, 'restBonus')));
+  return Math.round(run.player.maxHp * (0.35 + relicHook(run, 'restBonus')));
 }
 
 /** Resolve an event's chosen branch and say what happened. */

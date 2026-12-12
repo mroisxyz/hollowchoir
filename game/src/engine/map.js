@@ -6,11 +6,11 @@ const ROW_PLAN = [
   ['combat'],
   ['combat', 'event'],
   ['combat', 'shop'],
-  ['combat', 'elite', 'rest'],
+  ['combat', 'rest'],
   ['combat', 'event'],
   ['elite', 'shop'],
   ['combat', 'rest'],
-  ['elite'],
+  ['rest'],
   ['boss'],
 ];
 

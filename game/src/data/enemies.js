@@ -77,13 +77,13 @@ export const ENEMIES = [
   ]),
 
   // ---- the boss ----
-  E('hollow_bishop', 'The Hollow Bishop', 'boss', [170, 170], 'bishop', [
-    { k: 'attackDebuff', dmg: 10, s: 'frail', n: 1 },
-    { k: 'block', n: 10 },
-    { k: 'attack', dmg: 7, times: 3 },
-    { k: 'poison', n: 6 },
-    { k: 'buff', s: 'strength', n: 2 },
-    { k: 'attack', dmg: 24 },
+  E('hollow_bishop', 'The Hollow Bishop', 'boss', [150, 150], 'bishop', [
+    { k: 'attackDebuff', dmg: 8, s: 'frail', n: 1 },
+    { k: 'block', n: 8 },
+    { k: 'attack', dmg: 6, times: 3 },
+    { k: 'poison', n: 5 },
+    { k: 'buff', s: 'strength', n: 1 },
+    { k: 'attack', dmg: 18 },
   ], { enrage: true }),
 ];
 

@@ -12,10 +12,9 @@ export function bindInput(app) {
     if (event.defaultPrevented) return;
     const key = event.key;
     if (key === 'Escape') {
-      if (app.overlay) {
-        app.closeOverlay();
-        event.preventDefault();
-      }
+      event.preventDefault();
+      if (app.overlay) app.closeOverlay();
+      else if (app.run) app.togglePause();
       return;
     }
     if (key === 'm' || key === 'M') {
@@ -23,10 +22,14 @@ export function bindInput(app) {
       app.refresh();
       return;
     }
+    if (key === 'p' || key === 'P') {
+      if (app.run) app.togglePause();
+      return;
+    }
     if (app.screen === 'combat' && app.combat && !app.overlay) {
-      if (key === 'e' || key === 'E') {
-        app.endTurn();
+      if (key === 'e' || key === 'E' || key === ' ') {
         event.preventDefault();
+        app.endTurn();
         return;
       }
       if (/^[1-9]$/.test(key)) {
@@ -35,24 +38,13 @@ export function bindInput(app) {
         return;
       }
       if (key === 'Enter' && app.selectedIndex !== null) {
-        const card = app.combat.player.hand[app.selectedIndex];
-        if (card) {
-          const def = app.combat.player.hand[app.selectedIndex];
-          const target = app.combat.enemies.find((enemy) => enemy.alive)?.uid ?? null;
-          app.playCard(app.selectedIndex, target);
-        }
+        const target = app.selectedTarget ?? app.combat.enemies.find((enemy) => enemy.alive)?.uid ?? null;
+        app.playCard(app.selectedIndex, target);
         return;
       }
-      if (key === 'ArrowLeft' || key === 'ArrowRight') {
-        if (app.selectedIndex !== null) {
-          const living = app.combat.enemies.filter((enemy) => enemy.alive);
-          if (living.length) {
-            const at = living.findIndex((enemy) => enemy.uid === app.selectedTarget);
-            const next = (at + (key === 'ArrowRight' ? 1 : living.length - 1)) % living.length;
-            app.selectedTarget = living[next].uid;
-            app.refresh();
-          }
-        }
+      if (key === 'Tab' || key === 'ArrowLeft' || key === 'ArrowRight') {
+        event.preventDefault();
+        cycleTarget(app, key === 'ArrowLeft' ? -1 : 1);
         return;
       }
     }
@@ -84,8 +76,18 @@ export function bindInput(app) {
   });
 }
 
-function placeTooltip(event, tooltip) {
-  const pad = 14;
+/** Move the aim between living enemies (Tab, arrows) without leaving the page. */
+function cycleTarget(app, direction) {
+  if (app.selectedIndex === null || !app.combat) return;
+  const living = app.combat.enemies.filter((enemy) => enemy.alive);
+  if (living.length === 0) return;
+  const at = living.findIndex((enemy) => enemy.uid === app.selectedTarget);
+  const next = at < 0 ? (direction > 0 ? 0 : living.length - 1) : (at + direction + living.length) % living.length;
+  app.selectedTarget = living[next].uid;
+  app.refresh();
+}
+
+function placeTooltip(event, tooltip) {  const pad = 14;
   const rect = tooltip.getBoundingClientRect();
   let x = event.clientX + 16;
   let y = event.clientY + 16;

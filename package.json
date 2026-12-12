@@ -1,0 +1,8 @@
+{
+  "name": "hollow-choir",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Hollow Choir: an original roguelike deckbuilder about bells, dirges and the buried cathedral.",
+  "license": "MIT"
+}

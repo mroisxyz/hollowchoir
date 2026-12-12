@@ -1,0 +1,6 @@
+[
+  { "name": "1-combat.jpg", "query": "?shot=combat&seed=hollow-cover-2" },
+  { "name": "2-map.jpg", "query": "?shot=map&seed=hollow-map-7" },
+  { "name": "3-reward.jpg", "query": "?shot=reward&seed=hollow-reward-4" },
+  { "name": "4-shop.jpg", "query": "?shot=shop&seed=hollow-shop-9" }
+]

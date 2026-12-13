@@ -2,6 +2,7 @@
 // every action a screen can ask for. Views only read it and call its methods.
 
 import { createRun, enterNode, addCard, addRelic, heal, upgradeCard } from './engine/state.js';
+import { generateMap } from './engine/map.js';
 import { createCombat, playCard, endTurn, livingEnemies, MAX_PLAYS_PER_TURN } from './engine/combat.js';
 import { rollEncounter, combatReward, makeShop, buyCard, buyRelic, buyRemoval, applyEventEffect } from './engine/rewards.js';
 import { EVENTS, eventById } from './data/events.js';
@@ -35,8 +36,11 @@ function makeApp() {
       renderApp(this);
     },
 
-    beginRun(seed = newSeed()) {
-      this.run = createRun(seed);
+    aspect: 'vigilant',
+
+    beginRun(seed = newSeed(), aspect = this.aspect ?? 'vigilant') {
+      this.aspect = aspect;
+      this.run = createRun(seed, aspect);
       this.screen = 'map';
       this.overlay = null;
       this.combat = null;
@@ -254,7 +258,13 @@ function makeApp() {
 
     onCombatLost() {
       this.run.player.hp = 0;
-      this.end = { victory: false, seed: this.run.seed, stats: { ...this.run.stats } };
+      this.end = {
+        victory: false,
+        seed: this.run.seed,
+        aspect: this.run.aspect,
+        encore: this.run.encore ?? 0,
+        stats: { ...this.run.stats },
+      };
       this.screen = 'end';
       this.refresh();
     },
@@ -275,6 +285,9 @@ function makeApp() {
         this.end = {
           victory: true,
           seed: this.run.seed,
+          aspect: this.run.aspect,
+          encore: this.run.encore ?? 0,
+          encoreAvailable: true,
           stats: { ...this.run.stats, hp: this.run.player.hp, maxHp: this.run.player.maxHp, gold: this.run.player.gold, deck: this.run.player.deck.length },
         };
         this.screen = 'end';
@@ -351,7 +364,33 @@ function makeApp() {
 
     replaySeed() {
       if (!this.run) return;
-      this.beginRun(this.run.seed);
+      this.beginRun(this.run.seed, this.run.aspect);
+    },
+
+    claimVictory() {
+      if (!this.end) return;
+      this.end.encoreAvailable = false;
+      this.end.claimed = true;
+      SFX.bell();
+      this.refresh();
+    },
+
+    /** Descend past the Bishop into a harder second act with the same deck. */
+    beginEncore() {
+      const run = this.run;
+      if (!run) return;
+      run.encore = (run.encore ?? 0) + 1;
+      run.vow = `Encore ${['I', 'II', 'III', 'IV', 'V'][Math.min(4, run.encore - 1)]}`;
+      run.map = generateMap(run.rng);
+      run.currentNodeId = null;
+      run.floor = 0;
+      heal(run, Math.round(run.player.maxHp * 0.5));
+      run.player.gold += 50;
+      this.end = null;
+      this.overlay = null;
+      this.screen = 'map';
+      SFX.bell();
+      this.refresh();
     },
 
     closeOverlay() {

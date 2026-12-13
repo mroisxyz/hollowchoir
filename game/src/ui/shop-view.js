@@ -3,7 +3,7 @@
 import { el } from './dom.js';
 import { topBar } from './chrome.js';
 import { cardChoiceEl } from './card-view.js';
-import { keeperSVG } from './art.js';
+import { keeperSVG, candlesSVG } from './art.js';
 import { relicById } from '../data/relics.js';
 import { TONES } from '../data/cards.js';
 
@@ -18,7 +18,10 @@ export function renderShop(app) {
     topBar(app),
     el('div', { class: 'shop-body' },
       el('div', { class: 'shop-keeper' },
-        el('div', { html: keeperSVG() }),
+        el('div', { class: 'keeper-stage' },
+          el('div', { class: 'shop-candles', html: candlesSVG() }),
+          el('div', { html: keeperSVG() }),
+        ),
         el('div', { class: 'keeper-line', text: '"Everything here has been prayed over. Some of it twice. The prices are the prices."' }),
       ),
       el('div', { class: 'shop-tone' },

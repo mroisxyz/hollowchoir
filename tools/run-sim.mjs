@@ -124,7 +124,8 @@ function pickReward(run, reward, archetype) {
 }
 
 function autoRun(seed, archetype, trace = false) {
-  const run = createRun(seed);
+  const aspect = archetype === 'vigil' ? 'vigilant' : archetype === 'dirge' ? 'mourner' : 'cantor';
+  const run = createRun(seed, aspect);
   const policy = POLICIES[archetype];
   let guard = 0;
   while (run.player.hp > 0 && guard++ < 30) {

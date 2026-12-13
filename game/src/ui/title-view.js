@@ -4,21 +4,41 @@ import { el } from './dom.js';
 import { roseWindowSVG } from './art.js';
 import { newSeed } from '../rng.js';
 import { unlockAudio } from '../audio.js';
+import { ASPECTS } from '../data/aspects.js';
+import { cardById } from '../data/cards.js';
+import { relicById } from '../data/relics.js';
 
 export function renderTitle(app) {
   if (!app.titleSeed) app.titleSeed = newSeed();
   const seed = app.titleSeed;
+  const selected = app.aspect ?? 'vigilant';
 
   const node = el('div', { class: `screen title-screen vignette ${app.howtoOpen ? 'compact' : ''}` },
     el('div', { html: roseWindowSVG() }),
     el('h1', { text: 'Hollow Choir' }),
     el('div', { class: 'subtitle', text: 'A roguelike deckbuilder of hymns and hollow saints' }),
+    el('div', { class: 'aspect-row' },
+      ...ASPECTS.map((aspect) => el('button', {
+        class: `aspect-card tone-${aspect.tone} ${aspect.id === selected ? 'selected' : ''}`,
+        onClick: () => {
+          app.aspect = aspect.id;
+          app.refresh();
+        },
+      },
+      el('span', { class: 'a-head' },
+        el('span', { class: `aspect-dot tone-${aspect.tone}` }),
+        el('span', { class: 'a-name', text: aspect.name }),
+      ),
+      el('span', { class: 'a-blurb', text: aspect.blurb }),
+      el('span', { class: 'a-load', text: `${relicById(aspect.relic).name} · ${aspect.cards.map((id) => cardById(id).name).join(' · ')}` }),
+      )),
+    ),
     el('div', { class: 'menu' },
       el('button', {
         class: 'btn',
         onClick: () => {
           unlockAudio();
-          app.beginRun(seed);
+          app.beginRun(seed, selected);
         },
         text: 'Begin Descent',
       }),

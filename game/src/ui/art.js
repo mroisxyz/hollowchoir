@@ -99,7 +99,7 @@ export function enemySVG(shape = 'wisp', uid = 'e0') {
     hound: `<path d="M56 40 C 44 48 46 64 56 64 C 64 64 66 52 62 44 Z" fill="${robe}" stroke="#0a080d" stroke-width="1.3"/><path d="M104 40 C 116 48 114 64 104 64 C 96 64 94 52 98 44 Z" fill="${robe}" stroke="#0a080d" stroke-width="1.3"/><ellipse cx="80" cy="72" rx="12" ry="7" fill="#0a070d" opacity="0.7"/><path d="M70 72 L 90 72" stroke="${robe}" stroke-width="1" opacity="0.5"/>`,
     moth: `<path d="M48 76 C 10 44 8 96 44 108 Z" fill="${robe}" opacity="0.5" stroke="${glow}" stroke-width="0.7"/><path d="M112 76 C 150 44 152 96 116 108 Z" fill="${robe}" opacity="0.5" stroke="${glow}" stroke-width="0.7"/><path d="M68 34 C 60 22 64 14 72 20 M92 34 C 100 22 96 14 88 20" fill="none" stroke="${robe}" stroke-width="1.2"/>`,
     bell: `<path d="M70 20 L 90 20 L 96 58 L 64 58 Z" fill="#4a3d2a" stroke="${glow}" stroke-width="0.8" opacity="0.9"/><circle cx="80" cy="62" r="4" fill="${glow}" opacity="0.8"/>`,
-    knight: `<path d="M52 60 L 40 70 L 40 108 L 54 100 Z" fill="#3a4450" stroke="${robe}" stroke-width="1"/><path d="M108 60 L 120 70 L 120 108 L 106 100 Z" fill="#3a4450" stroke="${robe}" stroke-width="1"/><path d="M64 46 L 96 46 L 92 58 L 68 58 Z" fill="#2a3038" stroke="${glow}" stroke-width="0.6"/><path d="M80 62 L 80 78" stroke="${glow}" stroke-width="1" opacity="0.5"/>`,
+    knight: `<path d="M52 60 L 40 70 L 40 108 L 54 100 Z" fill="#3a4450" stroke="${robe}" stroke-width="1"/><path d="M108 60 L 120 70 L 120 108 L 106 100 Z" fill="#3a4450" stroke="${robe}" stroke-width="1"/><path d="M64 46 L 96 46 L 92 58 L 68 58 Z" fill="#2a3038" stroke="${glow}" stroke-width="0.6"/><path d="M80 62 L 80 78" stroke="${glow}" stroke-width="1" opacity="0.5"/><path d="M118 64 L 132 34" stroke="${glow}" stroke-width="2.4" stroke-linecap="round"/><path d="M114 60 L 124 54" stroke="${robe}" stroke-width="2.4" stroke-linecap="round"/>`,
     widow: `<path d="M64 34 C 54 52 54 88 62 108 M96 34 C 106 52 106 88 98 108" fill="none" stroke="${robe}" stroke-width="1" opacity="0.55"/><rect x="106" y="86" width="7" height="20" rx="2" fill="#e8dcc0"/><circle cx="109.5" cy="84" r="4" fill="${glow}" opacity="0.9"><animate attributeName="r" values="3;4.4;3" dur="2s" repeatCount="indefinite"/></circle>`,
     thurible: `<path d="M108 70 C 116 82 116 92 108 96" fill="none" stroke="${robe}" stroke-width="1.2"/><circle cx="108" cy="102" r="8" fill="#3a3020" stroke="${glow}" stroke-width="0.8"/><path d="M102 96 C 98 88 106 82 112 86 C 118 90 114 98 108 96" fill="none" stroke="${glow}" stroke-width="1" opacity="0.6"><animate attributeName="opacity" values="0.6;0.15;0.6" dur="3s" repeatCount="indefinite"/></path>`,
     child: `<path d="M80 118 L 80 138" stroke="${robe}" stroke-width="2" opacity="0.5"/><circle cx="112" cy="98" r="5" fill="${glow}" opacity="0.7"/>`,
@@ -125,6 +125,9 @@ export function enemySVG(shape = 'wisp', uid = 'e0') {
     <ellipse cx="80" cy="146" rx="40" ry="7" fill="#000" opacity="0.4"/>
     <circle cx="80" cy="70" r="52" fill="url(#${id}b)" opacity="0.35"/>
     <path d="M80 22 C 58 22 46 40 46 62 L 42 126 C 50 120 56 128 64 124 C 72 120 78 128 86 124 C 94 120 100 128 108 124 C 116 120 120 126 124 120 L 118 62 C 118 40 102 22 80 22 Z" fill="url(#${id})" stroke="${robe}" stroke-opacity="0.5" stroke-width="1"/>
+    <path d="M80 22 C 58 22 46 40 46 62 L 42 126" fill="none" stroke="${glow}" stroke-opacity="0.4" stroke-width="2"/>
+    <path d="M80 22 C 102 22 118 40 118 62 L 124 120" fill="none" stroke="${glow}" stroke-opacity="0.2" stroke-width="2"/>
+    <path d="M60 64 Q 80 50 100 64" fill="none" stroke="${glow}" stroke-opacity="0.2" stroke-width="1.4"/>
     <ellipse cx="80" cy="54" rx="27" ry="29" fill="#07050b" opacity="0.85"/>
     <ellipse cx="80" cy="54" rx="19" ry="21" fill="#030206"/>
     ${eyeMarkup}
@@ -188,15 +191,70 @@ export function fireSVG() {
 
 /** Pointed-arch nave background for the arena. */
 export function naveSVG() {
-  const arch = (x, w, h) => {
-    const mid = x + w / 2;
-    return `<path d="M${x} 300 L ${x} ${180 - h} Q ${mid} ${90 - h} ${x + w} ${180 - h} L ${x + w} 300" fill="none" stroke="#d9b56b" stroke-opacity="0.10" stroke-width="2"/>`;
-  };
+  const cx = 500;
+  const cy = 92;
+  const petals = Array.from({ length: 12 }, (_, i) => `<ellipse cx="${cx}" cy="${cy - 32}" rx="10" ry="30" transform="rotate(${i * 30} ${cx} ${cy})" fill="url(#nGlass)" opacity="0.28" stroke="#d9b56b" stroke-opacity="0.28" stroke-width="0.7"/>`).join('');
+  const arch = (x, w, spring, op = 0.1) => `<path d="M${x} 300 L ${x} ${spring} Q ${x + w / 2} ${spring - w * 0.62} ${x + w} ${spring} L ${x + w} 300" fill="none" stroke="#d9b56b" stroke-opacity="${op}" stroke-width="2"/>`;
+  const lancet = (x, y, w, h) => `<path d="M${x} ${y + h} L ${x} ${y + w * 0.8} Q ${x + w / 2} ${y} ${x + w} ${y + w * 0.8} L ${x + w} ${y + h} Z" fill="url(#nGlass)" opacity="0.22" stroke="#d9b56b" stroke-opacity="0.25" stroke-width="0.8"/>`;
+  const flame = (x, y, d) => `<ellipse cx="${x}" cy="${y}" rx="2" ry="4.5" fill="#f6dfa0" opacity="0.8"><animate attributeName="ry" values="4.5;6;4.5" dur="${d}s" repeatCount="indefinite"/><animate attributeName="opacity" values="0.8;0.4;0.8" dur="${d}s" repeatCount="indefinite"/></ellipse><circle cx="${x}" cy="${y}" r="8" fill="#f6dfa0" opacity="0.07"/>`;
+  const candelabra = (x) => `<g><rect x="${x - 1.5}" y="230" width="3" height="60" fill="#d9b56b" opacity="0.18"/><path d="M${x - 22} 238 Q ${x} 224 ${x + 22} 238" fill="none" stroke="#d9b56b" stroke-opacity="0.2" stroke-width="2"/>${[-22, 0, 22].map((dx, i) => flame(x + dx, 218 - (i === 1 ? 10 : 0), 2 + i * 0.4)).join('')}</g>`;
+  const tiles = Array.from({ length: 9 }, (_, i) => `<path d="M ${500 + (i - 4) * 70} 300 L ${500 + (i - 4) * 22} 252" stroke="#d9b56b" stroke-opacity="0.06" stroke-width="1"/>`).join('')
+    + [262, 274, 288].map((y, i) => `<path d="M0 ${y} Q 500 ${y - 8 - i * 2} 1000 ${y}" fill="none" stroke="#d9b56b" stroke-opacity="0.06" stroke-width="1"/>`).join('');
   return `<svg viewBox="0 0 1000 300" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-    ${arch(30, 210, 0)}${arch(270, 210, 20)}${arch(510, 210, 0)}${arch(750, 210, 20)}
-    <path d="M0 300 L 0 250 Q 500 200 1000 250 L 1000 300" fill="#d9b56b" fill-opacity="0.03"/>
-    ${[60, 300, 540, 780].map((x) => `<rect x="${x}" y="210" width="6" height="90" fill="#d9b56b" opacity="0.08"/>`).join('')}
-    ${[120, 360, 600, 840].map((x) => `<circle cx="${x}" cy="236" r="2.4" fill="#f0d693" opacity="0.4"><animate attributeName="opacity" values="0.4;0.1;0.4" dur="${2 + (x % 3)}s" repeatCount="indefinite"/></circle>`).join('')}
+    <defs>
+      <linearGradient id="nGlass" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7fb2d9"/><stop offset="0.5" stop-color="#b487d9"/><stop offset="1" stop-color="#e6c56f"/></linearGradient>
+      <linearGradient id="nShaft" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f0d693" stop-opacity="0.13"/><stop offset="1" stop-color="#f0d693" stop-opacity="0"/></linearGradient>
+      <radialGradient id="nRose" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#f0d693" stop-opacity="0.22"/><stop offset="1" stop-color="#f0d693" stop-opacity="0"/></radialGradient>
+    </defs>
+    <circle cx="${cx}" cy="${cy}" r="110" fill="url(#nRose)"/>
+    ${arch(40, 260, 150, 0.08)}${arch(370, 260, 130, 0.1)}${arch(700, 260, 150, 0.08)}
+    ${arch(100, 180, 180, 0.05)}${arch(460, 180, 165, 0.06)}${arch(820, 180, 180, 0.05)}
+    <polygon points="${cx},${cy} 340,300 660,300" fill="url(#nShaft)"/>
+    <polygon points="${cx},${cy} 250,300 430,300" fill="url(#nShaft)" opacity="0.6"/>
+    <polygon points="${cx},${cy} 570,300 750,300" fill="url(#nShaft)" opacity="0.6"/>
+    <circle cx="${cx}" cy="${cy}" r="54" fill="#0b0810" stroke="#d9b56b" stroke-opacity="0.34" stroke-width="1.2"/>
+    <circle cx="${cx}" cy="${cy}" r="44" fill="none" stroke="#d9b56b" stroke-opacity="0.2"/>
+    ${petals}
+    <circle cx="${cx}" cy="${cy}" r="14" fill="none" stroke="#d9b56b" stroke-opacity="0.5"/>
+    <polygon points="${starPoints(cx, cy, 11, 4.5, 8)}" fill="#f0d693" fill-opacity="0.14" stroke="#f0d693" stroke-opacity="0.5" stroke-width="0.7"/>
+    <circle cx="${cx}" cy="${cy}" r="2.6" fill="#f0d693" fill-opacity="0.9"/>
+    ${lancet(340, 120, 40, 80)}${lancet(386, 108, 30, 62)}${lancet(584, 108, 30, 62)}${lancet(620, 120, 40, 80)}
+    ${tiles}
+    ${[70, 250, 750, 930].map((x) => `<rect x="${x}" y="150" width="7" height="150" fill="#d9b56b" opacity="0.07"/><rect x="${x - 5}" y="146" width="17" height="7" fill="#d9b56b" opacity="0.08"/>`).join('')}
+    ${candelabra(120)}${candelabra(880)}
+  </svg>`;
+}
+
+/** The Bishop's throne: a stained-glass arch behind the last node of the map. */
+export function bossThroneSVG() {
+  const cx = 80;
+  const cy = 74;
+  const petals = Array.from({ length: 10 }, (_, i) => `<ellipse cx="${cx}" cy="${cy - 26}" rx="7" ry="22" transform="rotate(${i * 36} ${cx} ${cy})" fill="url(#tGlass)" opacity="0.4" stroke="#d9b56b" stroke-opacity="0.3"/>`).join('');
+  return `<svg viewBox="0 0 160 190" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <defs>
+      <linearGradient id="tGlass" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b487d9"/><stop offset="0.5" stop-color="#7fb2d9"/><stop offset="1" stop-color="#e6c56f"/></linearGradient>
+      <radialGradient id="tGlow" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#d9b56b" stop-opacity="0.2"/><stop offset="1" stop-color="#d9b56b" stop-opacity="0"/></radialGradient>
+    </defs>
+    <circle cx="80" cy="74" r="72" fill="url(#tGlow)"/>
+    <path d="M20 188 L 20 80 Q 80 6 140 80 L 140 188" fill="none" stroke="#d9b56b" stroke-opacity="0.28" stroke-width="2"/>
+    <path d="M34 188 L 34 88 Q 80 26 126 88 L 126 188" fill="none" stroke="#d9b56b" stroke-opacity="0.16"/>
+    <path d="M56 34 L 66 22 L 80 34 L 94 22 L 104 34" fill="none" stroke="#f0d693" stroke-opacity="0.5" stroke-width="1.4"/>
+    <circle cx="80" cy="74" r="34" fill="#0b0810" stroke="#d9b56b" stroke-opacity="0.45"/>
+    ${petals}
+    <circle cx="80" cy="74" r="8" fill="none" stroke="#d9b56b" stroke-opacity="0.6"/>
+    <path d="M58 128 L 80 104 L 102 128 L 80 152 Z" fill="#d9b56b" fill-opacity="0.1" stroke="#d9b56b" stroke-opacity="0.4"/>
+    <path d="M64 122 L 80 110 L 96 122" fill="none" stroke="#f0d693" stroke-opacity="0.5"/>
+    <circle cx="80" cy="132" r="3" fill="#f0d693" opacity="0.7"/>
+    <path d="M16 188 L 144 188" stroke="#d9b56b" stroke-opacity="0.3"/>
+  </svg>`;
+}
+
+/** Four candles on an iron stand, for the Reliquary counter. */
+export function candlesSVG() {
+  return `<svg viewBox="0 0 200 60" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    ${[14, 64, 114, 164].map((x, i) => `<g><rect x="${x}" y="30" width="7" height="24" rx="2" fill="#e8dcc0"/><rect x="${x + 1.5}" y="26" width="4" height="5" fill="#3a3020"/><ellipse cx="${x + 3.5}" cy="20" rx="3.4" ry="7" fill="#f6dfa0"><animate attributeName="ry" values="7;9;6.5;7" dur="${1.6 + i * 0.3}s" repeatCount="indefinite"/></ellipse><circle cx="${x + 3.5}" cy="20" r="13" fill="#f6dfa0" opacity="0.07"/></g>`).join('')}
+    <path d="M4 54 L 196 54" stroke="#d9b56b" stroke-opacity="0.3" stroke-width="2"/>
+    <path d="M10 54 L 6 60 M 190 54 L 194 60" stroke="#d9b56b" stroke-opacity="0.2"/>
   </svg>`;
 }
 

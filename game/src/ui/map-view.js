@@ -5,6 +5,8 @@ import { el } from './dom.js';
 import { topBar } from './chrome.js';
 import { available } from '../engine/state.js';
 import { NODE_GLYPHS, NODE_NAMES, walkedEdges } from '../engine/map.js';
+import { bossThroneSVG } from './art.js';
+import { aspectById } from '../data/aspects.js';
 
 export function renderMap(app) {
   const run = app.run;
@@ -32,6 +34,9 @@ export function renderMap(app) {
   const nodes = [];
   for (const row of run.map.rows) {
     for (const node of row) {
+      if (node.type === 'boss') {
+        nodes.push(el('div', { class: 'boss-throne', style: { left: `${node.x * 100}%`, top: `${node.y * 100}%` }, html: bossThroneSVG() }));
+      }
       const canGo = reachableIds.has(node.id);
       const isCurrent = node.id === run.currentNodeId;
       const tag = node.type === 'boss' ? NODE_NAMES[node.type] : '';
@@ -50,8 +55,17 @@ export function renderMap(app) {
     }
   }
 
+  const aspect = aspectById(run.aspect ?? 'vigilant');
   return el('div', { class: 'screen map-screen' },
     topBar(app),
+    el('div', { class: 'run-ribbon' },
+      el('span', {}, el('span', { class: `tone-name tone-${aspect.tone}`, text: aspect.name }), ' vow'),
+      el('span', {}, 'Deck ', el('b', { text: String(run.player.deck.length) })),
+      el('span', {}, 'Relics ', el('b', { text: String(run.player.relics.length) })),
+      el('span', {}, 'Gold ', el('b', { text: String(run.player.gold) })),
+      el('span', {}, 'Encore ', el('b', { text: String(run.encore ?? 0) })),
+      el('span', { class: 'dim', text: run.vow ?? 'First Descent' }),
+    ),
     el('div', { class: 'map-body' },
       el('div', { class: 'map-frame' },
         el('svg', { class: 'map-svg', viewBox: '0 0 100 100', preserveAspectRatio: 'none', html: `

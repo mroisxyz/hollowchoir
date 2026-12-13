@@ -5,6 +5,7 @@ import { Rng, hashSeed } from '../rng.js';
 import { generateMap, availableNodes } from './map.js';
 import { CARDS, cardById, rewardPool } from '../data/cards.js';
 import { RELICS, relicById, relicPool } from '../data/relics.js';
+import { aspectById } from '../data/aspects.js';
 
 export const START_HP = 80;
 export const START_GOLD = 99;
@@ -21,15 +22,19 @@ export function newCard(run, id, up = 0) {
   return card;
 }
 
-export function createRun(seedText) {
+export function createRun(seedText, aspectId = 'vigilant') {
   const seed = String(seedText ?? 'hollow');
   const rng = new Rng(seed);
   const map = generateMap(rng);
+  const aspect = aspectById(aspectId);
   const run = {
     seed,
     seedNumber: hashSeed(seed),
     rng,
     map,
+    aspect: aspect.id,
+    encore: 0,
+    vow: 'First Descent',
     currentNodeId: null,
     floor: 0,
     turnCount: 0,
@@ -58,7 +63,8 @@ export function createRun(seedText) {
     history: [],
   };
   run.player.deck = makeStarterDeck(run);
-  addRelic(run, 'cracked_bell', { silent: true });
+  for (const id of aspect.cards) addCard(run, id);
+  addRelic(run, aspect.relic, { silent: true });
   return run;
 }
 

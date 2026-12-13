@@ -99,8 +99,8 @@ export const CARDS = [
 
   // ---- Canticle: the song that hurries ----
   D('chime', 'Chime', 'canticle', 'skill', 'common', 0, 'none', [{ k: 'resonance', n: 1 }, { k: 'draw', n: 1 }]),
-  D('refrain', 'Refrain', 'canticle', 'skill', 'common', 1, 'none', [{ k: 'block', n: 3 }, { k: 'draw', n: 2 }], {
-    up: { ops: [{ k: 'block', n: 4 }, { k: 'draw', n: 3 }] },
+  D('refrain', 'Refrain', 'canticle', 'skill', 'common', 1, 'none', [{ k: 'block', n: 4 }, { k: 'draw', n: 2 }], {
+    up: { ops: [{ k: 'block', n: 5 }, { k: 'draw', n: 3 }] },
   }),
   D('cadence', 'Cadence', 'canticle', 'attack', 'common', 1, 'enemy', [{ k: 'dmg', n: 6 }, { k: 'draw', n: 1 }]),
   D('antiphon', 'Antiphon', 'canticle', 'skill', 'uncommon', 1, 'none', [{ k: 'block', n: 4 }, { k: 'energy', n: 1 }, { k: 'draw', n: 1 }]),
@@ -116,7 +116,7 @@ export const CARDS = [
     exhaust: true,
     up: { ops: [{ k: 'resonance', n: 2 }, { k: 'draw', n: 2 }] },
   }),
-  D('gloria', 'Gloria', 'canticle', 'power', 'rare', 1, 'none', [{ k: 'power', s: 'inspiration', n: 1 }]),
+  D('gloria', 'Gloria', 'canticle', 'power', 'rare', 1, 'none', [{ k: 'power', s: 'inspiration', n: 1 }, { k: 'block', n: 4 }]),
   D('tuning_fork', 'Tuning Fork', 'canticle', 'skill', 'common', 0, 'none', [{ k: 'resonance', n: 1 }, { k: 'loseHp', n: 3 }], {
     up: { ops: [{ k: 'resonance', n: 1 }, { k: 'loseHp', n: 1 }] },
   }),
@@ -124,8 +124,8 @@ export const CARDS = [
     exhaust: true,
     up: { cost: 1 },
   }),
-  D('anthem', 'Anthem', 'canticle', 'attack', 'uncommon', 1, 'enemy', [{ k: 'dmg', n: 4, times: 2, perRes: 1 }], {
-    up: { ops: [{ k: 'dmg', n: 5, times: 2, perRes: 1 }] },
+  D('anthem', 'Anthem', 'canticle', 'attack', 'uncommon', 1, 'enemy', [{ k: 'dmg', n: 5, times: 2, perRes: 1 }], {
+    up: { ops: [{ k: 'dmg', n: 6, times: 2, perRes: 1 }] },
   }),
   D('sforzando', 'Sforzando', 'canticle', 'attack', 'uncommon', 1, 'enemy', [{ k: 'dmg', n: 6 }], {
     crescendo: { ops: [{ k: 'energy', n: 2 }, { k: 'draw', n: 1 }] },

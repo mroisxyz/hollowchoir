@@ -50,7 +50,7 @@ export function createCombat(run, enemyIds, kind, rng = run.rng) {
   };
 
   enemyIds.forEach((id, index) => {
-    c.enemies.push(makeEnemy(id, run.floor, rng, index));
+    c.enemies.push(makeEnemy(id, run.floor, rng, index, run.encore ?? 0));
   });
 
   c.player.block = relicHook(run, 'startBlock');
@@ -68,10 +68,10 @@ export function createCombat(run, enemyIds, kind, rng = run.rng) {
   return c;
 }
 
-function makeEnemy(id, floor, rng, index) {
+function makeEnemy(id, floor, rng, index, encore = 0) {
   const def = enemyById(id);
-  const scale = def.kind === 'boss' ? 0 : def.kind === 'elite' ? floor * 3 : floor * 2;
-  const hp = def.kind === 'boss' ? def.hp[1] : rng.int(def.hp[0], def.hp[1]) + scale;
+  const scale = (def.kind === 'boss' ? 0 : def.kind === 'elite' ? floor * 3 : floor * 2) + encore * 6;
+  const hp = def.kind === 'boss' ? def.hp[1] + encore * 10 : rng.int(def.hp[0], def.hp[1]) + scale;
   return {
     uid: `e${index}`,
     id: def.id,
@@ -81,7 +81,7 @@ function makeEnemy(id, floor, rng, index) {
     hp,
     maxHp: hp,
     block: 0,
-    statuses: {},
+    statuses: encore > 0 ? { strength: encore } : {},
     moveIndex: 0,
     intent: null,
     alive: true,

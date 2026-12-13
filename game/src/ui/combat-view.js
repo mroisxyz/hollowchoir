@@ -5,7 +5,7 @@ import { el } from './dom.js';
 import { topBar } from './chrome.js';
 import { cardEl, setCardLive } from './card-view.js';
 import { enemySVG, lampSVG, naveSVG } from './art.js';
-import { resolveCard } from '../data/cards.js';
+import { resolveCard, TONES } from '../data/cards.js';
 import { STATUS_ORDER, statusName, statusDesc, statusKind } from '../data/statuses.js';
 import { chordAfter } from '../engine/resonance.js';
 import { getStatus } from '../engine/formulas.js';
@@ -66,7 +66,7 @@ function scheduleTargetArrow(app) {
 
 function enemyEl(app, enemy) {
   const hpFrac = enemy.maxHp ? enemy.hp / enemy.maxHp : 0;
-  const targeted = app.selectedIndex !== null && enemy.alive;
+  const targeted = app.selectedIndex !== null && enemy.alive && app.selectedTarget === enemy.uid;
   const node = el('div', {
     class: ['enemy', enemy.alive ? '' : 'dead', targeted ? 'targeted' : '', enemy.kind === 'boss' ? 'boss' : '', enemy.kind === 'elite' ? 'elite' : '', enemy.enraged ? 'enraged' : ''].filter(Boolean).join(' '),
     dataset: { uid: enemy.uid },
@@ -182,6 +182,7 @@ function resonanceMeter(c, app = null) {
       ].filter(Boolean).join(' '),
     })),
   ),
+  shownTone ? el('span', { class: `tone-name tone-${shownTone}`, text: TONES[shownTone]?.name ?? shownTone }) : null,
   el('span', { class: `chord-badge ${badge.cls}`, text: badge.text, hidden: !prediction }),
   );
 }
@@ -199,7 +200,7 @@ function handZone(app, c) {
   const count = c.player.hand.length;
   const viewportWidth = typeof window === 'undefined' ? 1000 : window.innerWidth;
   const cardWidth = viewportWidth <= 900 ? 126 : 148;
-  const available = Math.max(240, viewportWidth - 52 - 190 - 110);
+  const available = Math.max(240, viewportWidth - 52 - 190 - 116);
   let overlap = -18;
   if (count > 1) {
     const needed = cardWidth * count + overlap * (count - 1);

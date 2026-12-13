@@ -34,7 +34,7 @@ export function renderMap(app) {
     for (const node of row) {
       const canGo = reachableIds.has(node.id);
       const isCurrent = node.id === run.currentNodeId;
-      const tag = node.type === 'boss' || canGo ? NODE_NAMES[node.type] : '';
+      const tag = node.type === 'boss' ? NODE_NAMES[node.type] : '';
       nodes.push(el('button', {
         class: ['map-node', node.type, canGo ? 'reachable' : '', node.visited && !isCurrent ? 'visited' : '', isCurrent ? 'current' : '', node.type === 'boss' ? 'boss' : ''].filter(Boolean).join(' '),
         style: { left: `${node.x * 100}%`, top: `${node.y * 100}%` },

@@ -96,8 +96,11 @@ function makeApp() {
 
     selectCard(index) {
       if (!this.canPlay(index)) return;
-      this.selectedIndex = this.selectedIndex === index ? null : index;
-      this.selectedTarget = null;
+      const next = this.selectedIndex === index ? null : index;
+      this.selectedIndex = next;
+      const living = this.combat?.enemies.filter((enemy) => enemy.alive) ?? [];
+      const def = next !== null ? resolveCard(this.combat.player.hand[next]) : null;
+      this.selectedTarget = def?.target === 'enemy' && living.length ? living[0].uid : null;
       SFX.click();
       this.refresh();
     },

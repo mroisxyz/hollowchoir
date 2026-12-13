@@ -289,7 +289,7 @@ Diuji di Chromium (in-app browser) dengan viewport 1000×700:
 
 ### 8.4 Screenshot
 
-Empat screenshot asli dari browser, 1000×700, JPEG 30–76 KB, semuanya di bawah batas 256 KiB.
+Empat screenshot asli dari browser, 1000×700, JPEG 30–80 KB, semuanya di bawah batas 256 KiB.
 
 ### 8.5 Dossier
 

@@ -40,15 +40,17 @@ function giveRelics(run, ids) {
 function setupCombat(app) {
   const run = app.run;
   giveRelics(run, ['cracked_bell', 'iron_rosary', 'thurible', 'silent_hymnal']);
-  run.player.hp = 62;
+  run.player.hp = 38;
   run.player.gold = 187;
   run.floor = 4;
   const c = createCombat(run, ['mourner_wisp', 'vesper_knight', 'candle_moth'], 'elite');
   c.turn = 4;
-  c.player.hp = 62;
+  c.player.hp = 38;
   c.player.block = 9;
   c.player.energy = 3;
   c.player.statuses.strength = 1;
+  c.player.statuses.thorns = 2;
+  c.player.statuses.dexterity = 1;
   c.player.resonance = 3;
   c.player.lastTone = 'vigil';
   c.player.hand = ['sextons_hammer', 'vesper_strike', 'iron_rosary', 'dirge_bolt', 'chime'].map((id) => ({ uid: `shot-${id}`, id, up: 0 }));
@@ -106,7 +108,7 @@ function setupReward(app) {
   app.reward = {
     kind: 'elite',
     gold: 41,
-    cards: [cardById('bellwall'), cardById('crescendo_call'), cardById('funeral_march')],
+    cards: [cardById('bellwall'), cardById('crescendo_call'), cardById('funeral_march'), cardById('gloria')],
     relic,
     cardTaken: false,
   };
